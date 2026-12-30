@@ -27,16 +27,26 @@ jobs:
           }
           tar -xf build/tools.zip -C build
           tar -xf build/platform.zip -C build
-          curl.exe -fsSL --retry 3 -o build/base.apk https://github.com/duykhang020806/DragonBallOffline/releases/download/v1.0.32/Ngoc.Rong.Offline_mod.apk
-          if ((Get-FileHash build/base.apk).Hash -ne 'e1885aa639c0b8f7da0081dce46881956ab7653268af9131b6bbe19381dd5be9') {
+          curl.exe -fsSL --retry 3 -o build/base.apk https://github.com/duykhang020806/DragonBallOffline/releases/download/v1.0.41/Ngoc.Rong.Offline_mod.apk
+          if ((Get-FileHash build/base.apk).Hash -ne '75cc160338d1e47b7e4804d98a80017c91ca1aa1922420b9250d4c54675bc809') {
             throw "Unexpected base APK checksum"
+          }
+          curl.exe -fsSL --retry 3 -o build/bcv.jar https://github.com/Konloch/bytecode-viewer/releases/download/v2.13.2/Bytecode-Viewer-2.13.2.jar
+          if ((Get-FileHash build/bcv.jar).Hash -ne '2E23EAD17825711BFBF25FFBC6C6AF32CA89B057A8E7CCB856CC096ED7F83516') {
+            throw "Unexpected Bytecode Viewer checksum"
+          }
+          foreach ($lib in 'cldcapi11','midpapi20','microemu-jsr-75','microemu-jsr-135') {
+            curl.exe -fsSL --retry 3 -o "build/$lib.jar" "https://repo.maven.apache.org/maven2/org/microemu/$lib/2.0.4/$lib-2.0.4.jar"
+            if ($LASTEXITCODE) { throw "Failed to download $lib" }
           }
 
       - name: Build and verify APK with a temporary debug key
         run: |
           keytool -genkeypair -keystore build/debug.jks -alias modkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=NgocRongOffline Debug"
           if ($LASTEXITCODE) { throw "Debug key generation failed" }
+          $libs = 'cldcapi11','midpapi20','microemu-jsr-75','microemu-jsr-135' | ForEach-Object { "$PWD\build\$_.jar" }
           ./scripts/build_apk.ps1 -BaseApk build/base.apk -Keystore build/debug.jks `
+            -BytecodeViewerJar "$PWD\build\bcv.jar" -ApiJars ($libs -join ';') `
             -AndroidJar "$PWD\build\android-35\android.jar" `
             -BuildTools "$PWD\build\android-15" `
             -OutApk "$PWD/build/NgocRongOffline.apk"
