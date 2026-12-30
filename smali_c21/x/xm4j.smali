@@ -3872,7 +3872,7 @@
 
     const-string v38, "Cooler"
 
-    const-string v39, "Frost"
+    const-string v39, "SSJ Broly"
 
     const-string v26, "Ti\u1ec3u \u0111\u1ed9i s\u00e1t th\u1ee7 Namek"
 
@@ -4566,13 +4566,45 @@
 
     sput-object v3, Lx/xm4j;->xt2k:[I
 
-    const/16 v3, 0x6c
+    const/4 v3, 0x6
 
-    const/16 v5, 0x6d
+    new-array v3, v3, [I
 
-    filled-new-array {v3, v5}, [I
+    const/4 v5, 0x0
 
-    move-result-object v3
+    const/16 v8, 0x69
+
+    aput v8, v3, v5
+
+    const/4 v5, 0x1
+
+    const/16 v8, 0x6a
+
+    aput v8, v3, v5
+
+    const/4 v5, 0x2
+
+    const/16 v8, 0x6b
+
+    aput v8, v3, v5
+
+    const/4 v5, 0x3
+
+    const/16 v8, 0x6c
+
+    aput v8, v3, v5
+
+    const/4 v5, 0x4
+
+    const/16 v8, 0x6d
+
+    aput v8, v3, v5
+
+    const/4 v5, 0x5
+
+    const/16 v8, 0x6e
+
+    aput v8, v3, v5
 
     sput-object v3, Lx/xm4j;->x38g:[I
 
@@ -4806,13 +4838,17 @@
 
     sput-object v0, Lx/xm4j;->x652:[Ljava/lang/String;
 
-    const-string v0, "|-1|Ch\u00e1n qu\u00e1!"
+    const-string v0, "|-1|Kakarot...!! Ng\u01b0\u01a1i \u0111ang \u1edf \u0111\u00e2u?!"
 
-    const-string v1, "|-1|Kh\u00f4ng c\u00f3 ai \u0111\u1ee7 m\u1ea1nh \u0111\u1ec3 \u0111\u1ea5u v\u1edbi ta sao?"
+    const-string v1, "|-1|S\u1ee9c m\u1ea1nh c\u1ee7a ta \u0111ang d\u00e2ng tr\u00e0o kh\u00f4ng th\u1ec3 ki\u1ec3m so\u00e1t!"
 
-    const-string v2, "|-1|C\u00e1c ng\u01b0\u01a1i th\u1eadt l\u00e0 y\u1ebfu \u1edbt"
+    const-string v2, "|-1|L\u0169 s\u00e2u b\u1ecd d\u00e1m c\u1ea3n \u0111\u01b0\u1eddng ta \u00e0?!"
 
-    filled-new-array {v2, v0, v1}, [Ljava/lang/String;
+    const-string v3, "|-1|Ch\u1ec9 c\u00f3 b\u1ea5y nhi\u00eau s\u1ee9c m\u1ea1nh th\u00f4i sao?!"
+
+    const-string v4, "|-1|Bi\u1ebfn m\u1ea5t h\u1ebft \u0111i!!"
+
+    filled-new-array {v0, v1, v2, v3, v4}, [Ljava/lang/String;
 
     move-result-object v0
 
@@ -4848,7 +4884,7 @@
 
     sput-object v0, Lx/xm4j;->xa7i:[Ljava/lang/String;
 
-    const-string v0, "|-1|Bi\u1ebfn h\u00ecnh !"
+    const-string v0, "|-1|Kakarot... ta s\u1ebd tr\u1edf l\u1ea1i nghi\u1ec1n n\u00e1t ng\u01b0\u01a1i!"
 
     filled-new-array {v0}, [Ljava/lang/String;
 
@@ -30023,7 +30059,7 @@
     goto :goto_a
 
     :cond_9
-    const/4 v1, 0x2
+    const/4 v1, 0x0
 
     :goto_a
     iget v2, p1, Lx/xzs3;->x4qd:I
@@ -31340,10 +31376,6 @@
     iget-boolean v3, v2, Lx/xv8p;->x3u4:Z
 
     if-eqz v3, :cond_23
-
-    iget-boolean v3, v2, Lx/xv8p;->xvkd:Z
-
-    if-nez v3, :cond_23
 
     iget v2, v2, Lx/xv8p;->x3u4:I
 
@@ -34034,7 +34066,7 @@
 
     if-ne p1, v4, :cond_5c
 
-    if-lt p0, v3, :cond_5b
+    if-lt p0, v1, :cond_5b
 
     return v1
 
@@ -43766,6 +43798,61 @@
     .end array-data
 .end method
 
+.method private static x_drop_ssj_broly(Lx/xzs3;Lx/xyhq;)V
+    .registers 6
+
+    if-eqz p0, :cond_end_ssjb
+
+    if-nez p1, :cond_do_ssjb
+
+    goto :cond_end_ssjb
+
+    :cond_do_ssjb
+    const/16 v0, 0x64
+
+    invoke-static {v0}, Lx/x4jp;->x3u4(I)I
+
+    move-result v1
+
+    const/16 v2, 0x46
+
+    if-ge v1, v2, :cond_ssjb_nr
+
+    iget v1, p1, Lx/xyhq;->xvkd:I
+
+    iget v2, p1, Lx/xyhq;->xyhq:I
+
+    invoke-static {v1, v2}, Lx/xm4j;->x004(II)V
+
+    :cond_ssjb_nr
+    invoke-static {v0}, Lx/x4jp;->x3u4(I)I
+
+    move-result v0
+
+    const/4 v1, 0x5
+
+    if-ge v0, v1, :cond_end_ssjb
+
+    const/4 v0, 0x2
+
+    invoke-static {v0}, Lx/x4jp;->x3u4(I)I
+
+    move-result v0
+
+    add-int/lit8 v0, v0, 0xe
+
+    const/4 v1, 0x1
+
+    iget v2, p1, Lx/xyhq;->xvkd:I
+
+    iget v3, p1, Lx/xyhq;->xyhq:I
+
+    invoke-static {v0, v1, v2, v3}, Lx/x4jp;->x3u4(IIII)I
+
+    :cond_end_ssjb
+    return-void
+.end method
+
 .method private static x652(I)Z
     .registers 4
 
@@ -47644,6 +47731,15 @@
 
     if-eqz v6, :cond_30b
 
+    invoke-static {}, Lx/x391;->x9xs()Z
+
+    move-result v6
+
+    if-nez v6, :cond_ssj_broly_nodrop
+
+    invoke-static/range {p0 .. p1}, Lx/xm4j;->x_drop_ssj_broly(Lx/xzs3;Lx/xyhq;)V
+
+    :cond_ssj_broly_nodrop
     invoke-static {v2, v0, v4, v5}, Lx/xm4j;->x3u4(ZLx/xzs3;J)V
 
     return-void
@@ -49427,15 +49523,6 @@
     invoke-static {p0}, Lx/xm4j;->xjjj(Lx/xyhq;)V
 
     :cond_1df
-    if-eqz v2, :cond_1e8
-
-    iget-boolean v6, v2, Lx/xzs3;->xfi1:Z
-
-    if-eqz v6, :cond_1e8
-
-    invoke-static {p0}, Lx/xm4j;->xmrf(Lx/xyhq;)V
-
-    :cond_1e8
     if-eqz v2, :cond_1f1
 
     iget-boolean v6, v2, Lx/xzs3;->xqdt:Z
@@ -54274,51 +54361,21 @@
 
     invoke-static/range {v9 .. v17}, Lx/xm4j;->x3u4(ZILjava/lang/String;IIIJI)V
 
-    const-wide/32 v6, 0x3b9aca00
-
-    const v8, 0x13880
-
-    const/4 v0, 0x0
-
-    const-string v2, "Frost 1"
-
-    const/16 v3, 0x1ed
-
-    const/16 v4, 0x1ee
-
-    const/16 v5, 0x1ef
-
-    invoke-static/range {v0 .. v8}, Lx/xm4j;->x3u4(ZILjava/lang/String;IIIJI)V
-
-    const-wide v15, 0x8f0d1800L
-
-    const v17, 0x186a0
-
-    const/4 v9, 0x0
-
-    const-string v11, "Frost 2"
-
-    const/16 v12, 0x1f0
-
-    const/16 v13, 0x1f1
-
-    const/16 v14, 0x1f2
-
-    invoke-static/range {v9 .. v17}, Lx/xm4j;->x3u4(ZILjava/lang/String;IIIJI)V
-
-    const-wide v6, 0xb2d05e00L
+    const-wide/32 v6, 0x77359400
 
     const v8, 0x1d4c0
 
-    const/4 v1, 0x2
+    const/4 v0, 0x0
 
-    const-string v2, "Frost 3"
+    const/4 v1, 0x0
 
-    const/16 v3, 0x1f3
+    const-string v2, "SSJ Broly"
 
-    const/16 v4, 0x1f4
+    const/16 v3, 0x7bf
 
-    const/16 v5, 0x1f5
+    const/16 v4, 0x7c0
+
+    const/16 v5, 0x7c1
 
     invoke-static/range {v0 .. v8}, Lx/xm4j;->x3u4(ZILjava/lang/String;IIIJI)V
 
@@ -61160,10 +61217,6 @@
 
     if-eqz v4, :cond_3e
 
-    iget-boolean v4, v3, Lx/xv8p;->xvkd:Z
-
-    if-nez v4, :cond_3e
-
     iget v3, v3, Lx/xv8p;->x3u4:I
 
     invoke-static {v3}, Lx/xm4j;->xv4z(I)I
@@ -61343,10 +61396,6 @@
     iget-boolean v3, v2, Lx/xv8p;->x3u4:Z
 
     if-eqz v3, :cond_2b
-
-    iget-boolean v3, v2, Lx/xv8p;->xvkd:Z
-
-    if-nez v3, :cond_2b
 
     iget v2, v2, Lx/xv8p;->x3u4:I
 
@@ -66215,7 +66264,7 @@
 
     if-eqz v0, :cond_330
 
-    sget-object v0, Lx/xm4j;->xh52:[[I
+    sget-object v0, Lx/xm4j;->xku6:[[I
 
     iput-object v0, p0, Lx/xzs3;->x3u4:[[I
 
@@ -72309,16 +72358,7 @@
     return-void
 
     :cond_99
-    const/4 v4, 0x0
-
-    :goto_9a
-    sget-object v7, Lx/xm4j;->x3u4:[Lx/xv8p;
-
-    array-length v7, v7
-
     const-string v8, " (test) t\u1ea1i "
-
-    if-lt v4, v7, :cond_12a
 
     invoke-static {v2, p0, v0, v1}, Lx/xm4j;->xvkd(Lx/x7cd;IJ)Z
 
@@ -72460,108 +72500,6 @@
     invoke-static {p0}, Lx/xab6;->x3u4(Ljava/lang/String;)V
 
     return-void
-
-    :cond_12a
-    sget-object v7, Lx/xm4j;->x3u4:[Lx/xv8p;
-
-    aget-object v7, v7, v4
-
-    iget-boolean v7, v7, Lx/xv8p;->x3u4:Z
-
-    if-eqz v7, :cond_189
-
-    sget-object v7, Lx/xm4j;->x3u4:[Lx/xv8p;
-
-    aget-object v7, v7, v4
-
-    iget-boolean v7, v7, Lx/xv8p;->xvkd:Z
-
-    if-eqz v7, :cond_189
-
-    sget-object p0, Lx/xm4j;->x3u4:[Lx/xv8p;
-
-    aget-object p0, p0, v4
-
-    iget p0, p0, Lx/xv8p;->x3u4:I
-
-    invoke-static {p0}, Lx/xm4j;->xv4z(I)I
-
-    move-result p0
-
-    const-string v0, "\u0110ang c\u00f3 "
-
-    if-ltz p0, :cond_16e
-
-    new-instance v1, Ljava/lang/StringBuffer;
-
-    invoke-direct {v1, v0}, Ljava/lang/StringBuffer;-><init>(Ljava/lang/String;)V
-
-    invoke-static {v4}, Lx/xm4j;->x3u4(I)Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-virtual {v1, v0}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
-
-    move-result-object v0
-
-    invoke-virtual {v0, v8}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
-
-    move-result-object v0
-
-    invoke-static {p0}, Lx/xm4j;->x1oh(I)Ljava/lang/String;
-
-    move-result-object v1
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
-
-    move-result-object v0
-
-    invoke-virtual {v0, v6}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
-
-    move-result-object v0
-
-    invoke-virtual {v0, p0}, Ljava/lang/StringBuffer;->append(I)Ljava/lang/StringBuffer;
-
-    move-result-object p0
-
-    invoke-virtual {p0, v5}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
-
-    move-result-object p0
-
-    goto :goto_181
-
-    :cond_16e
-    new-instance p0, Ljava/lang/StringBuffer;
-
-    invoke-direct {p0, v0}, Ljava/lang/StringBuffer;-><init>(Ljava/lang/String;)V
-
-    invoke-static {v4}, Lx/xm4j;->x3u4(I)Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-virtual {p0, v0}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
-
-    move-result-object p0
-
-    const-string v0, " (test) ch\u1edd phase ti\u1ebfp theo."
-
-    invoke-virtual {p0, v0}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
-
-    move-result-object p0
-
-    :goto_181
-    invoke-virtual {p0}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
-
-    move-result-object p0
-
-    invoke-static {p0}, Lx/xab6;->x3u4(Ljava/lang/String;)V
-
-    return-void
-
-    :cond_189
-    add-int/lit8 v4, v4, 0x1
-
-    goto/16 :goto_9a
 
     :cond_18d
     :goto_18d
@@ -75526,10 +75464,6 @@
 
 .method private static xyhq(Z)Z
     .registers 6
-
-    const/4 v0, 0x0
-
-    return v0
 
     const/16 v0, 0x10
 

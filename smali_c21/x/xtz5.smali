@@ -10,7 +10,7 @@
 .method static constructor <clinit>()V
     .registers 6
 
-    const/16 v0, 0x18
+    const/16 v0, 0x1b
 
     new-array v0, v0, [[Ljava/lang/String;
 
@@ -305,6 +305,44 @@
     move-result-object v1
 
     const/16 v2, 0x17
+
+    aput-object v1, v0, v2
+
+    const-string v1, "1983"
+
+    const-string v2, "[[15362,-4,-17],[15363,-2,-15],[2955,0,0]]"
+
+    filled-new-array {v1, v4, v2}, [Ljava/lang/String;
+
+    move-result-object v1
+
+    const/16 v2, 0x18
+
+    aput-object v1, v0, v2
+
+    const-string v1, "1984"
+
+    const-string v5, "1"
+
+    const-string v2, "[[15364,-8,-8],[15365,-8,-13],[15366,-7,-15],[15367,-9,-17],[15368,-4,-12],[15369,-5,-14],[15370,-6,-12],[15371,-3,-17],[15372,-4,-16],[15373,-12,-16],[15374,-4,-10],[15375,-7,-12],[15376,-3,-21],[15377,3,-13],[15378,-11,-15],[15379,-17,-12],[2955,0,0]]"
+
+    filled-new-array {v1, v5, v2}, [Ljava/lang/String;
+
+    move-result-object v1
+
+    const/16 v2, 0x19
+
+    aput-object v1, v0, v2
+
+    const-string v1, "1985"
+
+    const-string v2, "[[15380,3,3],[15381,-4,-4],[15382,-5,-6],[15383,-12,-5],[15384,-26,-5],[15385,-13,-3],[15386,-24,-4],[15387,-1,-4],[15388,-1,-7],[15389,-3,-7],[15390,-1,-4],[15391,-3,2],[15392,0,-4],[2955,0,0]]"
+
+    filled-new-array {v1, v3, v2}, [Ljava/lang/String;
+
+    move-result-object v1
+
+    const/16 v2, 0x1a
 
     aput-object v1, v0, v2
 

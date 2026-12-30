@@ -275,6 +275,12 @@ public class J2meLowerAndBridge {
         m("BossDropTL", "x/xm4j", "x004", "(II)V", true, "(II)V");
         m("DropItemPlain", "x/x4jp", "x3u4", "(IIII)I", true, "(IIII)I");
         m("DropItemOpts", "x/x4jp", "x3u4", "(II[I[III)I", true, "(II[I[III)I");
+        f("DropItemIds", "x/x4jp", "xyhq", "[I", true, false, "[I");
+        f("DropOwners", "x/x4jp", "xv4z", "[I", true, false, "[I");
+        m("GetDropItem", "x/x4jp", "x3u4", "(I)Lx/xjn4;", true, "(I)Ljava/lang/Object;");
+        m("BotPickupDrop", "x/x4jp", "x3u4", "(IIIJ)Z", true, "(IIIJ)Z");
+        f("DropX", "x/xjn4", "x3u4", "I", false, false, "I");
+        f("DropY", "x/xjn4", "xvkd", "I", false, false, "I");
         f("BossArr", "x/xm4j", "x3u4", "[Lx/xzs3;", true, false, "[Ljava/lang/Object;");
         f("BossCount", "x/xm4j", "x7p7", "I", true, true, "I");
         f("BossBlackHp", "x/xm4j", "xjjj", "J", true, true, "J");
@@ -354,6 +360,8 @@ public class J2meLowerAndBridge {
         f("BotActive", "x/xjx9", "x9xs", "B", false, false, "B");
         f("BotRole", "x/xjx9", "x1oh", "B", false, false, "B");
         f("BotState", "x/xjx9", "x3u4", "B", false, false, "B");
+        f("BotLeaveMode", "x/xjx9", "x4qd", "B", false, false, "B");
+        f("BotBossTarget", "x/xjx9", "xyhq", "Lx/xyhq;", false, false, "Ljava/lang/Object;");
         c("X1uf", "x/x1uf", "()V");
         m("PopupShow", "x/x1uf", "x3u4", "(Ljava/lang/String;Lx/xav5;Lx/xav5;)V", false, "(Ljava/lang/Object;Ljava/lang/String;Lx/xav5;Lx/xav5;)V");
         f("PopupTimer", "x/x1uf", "x4qd", "I", false, true, "I");

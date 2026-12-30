@@ -46204,6 +46204,10 @@
 
     if-eqz v3, :cond_66
 
+    iget v3, v4, Lx/x6we;->x3u4:I
+
+    invoke-static {v3, v2}, Lmod/SmartBotAI;->onBossHunterOwnLoot(ILjava/lang/Object;)V
+
     iput-byte v0, v6, Lx/xjx9;->x4qd:B
 
     const/4 v2, 0x0
@@ -46229,6 +46233,17 @@
 
     if-nez v3, :cond_70
 
+    iget v3, v4, Lx/x6we;->x3u4:I
+
+    invoke-static {v3, v5, v7, v8, v9}, Lmod/SmartBotAI;->tickBossHunterPostKill(ILjava/lang/Object;IJ)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_bh_leave
+
+    goto :cond_79
+
+    :cond_bh_leave
     invoke-static/range {v4 .. v9}, Lx/xle6;->x3u4(Lx/x6we;Lx/xyhq;Lx/xjx9;IJ)V
 
     :cond_70
@@ -58187,6 +58202,8 @@
     if-eqz v0, :cond_e9
 
     invoke-static {v2, v7, v8}, Lx/xle6;->x3u4(Lx/xjx9;J)V
+
+    invoke-static {v1, v2}, Lmod/SmartBotAI;->onBotCastUlt(Ljava/lang/Object;Ljava/lang/Object;)V
 
     :cond_e9
     and-int/2addr v0, v10
