@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tra cứu vật phẩm, option và lệnh chat · Ngọc Rồng Offline</title>
+  <meta name="description" content="Cẩm nang Ngọc Rồng Offline (DragonBallOffline). Tìm ID vật phẩm, option, cải trang và bản đồ. Tạo lệnh lấy item và xem hướng dẫn chơi.">
+  <link rel="icon" href="assets/orb.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data/game.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <g id="search"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></g>
+      <g id="chat"><path d="M21 11.5a9 9 0 0 1-13.2 8L3 21l1.4-4.8A9 9 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/></g>
+      <g id="book"><path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/></g>
+      <g id="github"><path fill="currentColor" stroke="none" d="M12 .8A11.4 11.4 0 0 0 8.4 23c.6.1.8-.2.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.8 2.7 1.3 3.4 1a2.5 2.5 0 0 1 .7-1.6c-2.5-.3-5.2-1.3-5.2-5.7a4.4 4.4 0 0 1 1.2-3.1c-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.1-1.2 3.1-1.2.6 1.6.3 2.8.1 3.1a4.5 4.5 0 0 1 1.2 3.1c0 4.4-2.7 5.4-5.2 5.7.4.3.7 1 .7 2.1v3.1c0 .4.2.7.8.6A11.4 11.4 0 0 0 12 .8Z"/></g>
+      <g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></g>
+      <g id="moon"><path d="M10 3a9 9 0 1 0 11 11A8 8 0 0 1 10 3Z"/></g>
+      <g id="cube"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></g>
+      <g id="sliders"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></g>
+      <g id="shirt"><path d="m8 3-6 3 2 5 3-1v11h10V10l3 1 2-5-6-3a4 4 0 0 1-8 0Z"/></g>
+      <g id="map"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></g>
+      <g id="copy"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></g>
+      <g id="add"><path d="M12 5v14M5 12h14"/></g>
+      <g id="terminal"><path d="m4 5 7 7-7 7m9-1h8"/></g>
+      <g id="reset"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></g>
+      <g id="unlock"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0m-4 8v2"/></g>
+      <g id="back"><path d="m15 6-6 6 6 6"/></g>
+      <g id="next"><path d="m9 6 6 6-6 6"/></g>
+      <g id="close"><path d="m6 6 12 12M6 18 18 6"/></g>
+    </defs>
+  </svg>
+
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#vat-pham"><img alt="" src="assets/orb.png" width="34" height="34">Ngọc Rồng <span>Offline</span></a>
+      <nav aria-label="Trang chính">
+        <a href="#vat-pham" id="lookup"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#search"/></svg>Tra cứu</a>
+        <a href="#lenh-chat"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#chat"/></svg>Lệnh chat</a>
+        <a href="#huong-dan"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#book"/></svg>Hướng dẫn</a>
+      </nav>
+      <div class="tools">
+        <button id="theme" aria-label="Đổi giao diện sáng tối" title="Đổi giao diện sáng tối"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sun"/></svg></button>
+        <a href="https://github.com/phanhuynh2606/NgocRongOffline" aria-label="NgocRongOffline trên GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <h1>Cẩm nang Ngọc Rồng</h1>
+      <div class="stats">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#cube"/></svg><b id="nItems"></b> vật phẩm</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sliders"/></svg><b id="nOptions"></b> option</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#map"/></svg><b id="nMaps"></b> bản đồ</span>
+      </div>
+    </div>
+    <noscript>Hãy bật JavaScript để tra cứu dữ liệu và tạo lệnh.</noscript>
+    <div class="layout">
+      <section class="panel" id="catalog" aria-label="Tra cứu dữ liệu">
+        <nav class="tabs" aria-label="Bảng dữ liệu">
+          <a href="#vat-pham"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#cube"/></svg>Vật phẩm</a>
+          <a href="#option"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sliders"/></svg>Option</a>
+          <a href="#cai-trang"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#shirt"/></svg>Cải trang</a>
+          <a href="#ban-do"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#map"/></svg>Bản đồ</a>
+        </nav>
+        <div class="filters">
+          <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#search"/></svg><input type="search" id="query" autocomplete="off" aria-label="Tìm theo ID hoặc tên" aria-keyshortcuts="/"><kbd>/</kbd></label>
+          <select id="kind" aria-label="Lọc loại vật phẩm (type)"><option value="">Tất cả loại</option></select>
+          <select id="planet" aria-label="Lọc hành tinh (gender)"><option value="">Hành tinh</option></select>
+        </div>
+        <div id="context" hidden></div>
+        <table>
+          <thead id="head"></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="empty" hidden>Không tìm thấy kết quả. <button id="clear">Xóa bộ lọc</button></div>
+        <div class="pages">
+          <span id="count" aria-live="polite"></span>
+          <div>
+            <button id="prev" aria-label="Trang trước"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#back"/></svg></button>
+            <span id="page"></span>
+            <button id="more" aria-label="Trang sau"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#next"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel article" id="commands" hidden>
+        <h2>Lệnh chat &amp; Menu Cheat</h2>
+        <p>Bấm <strong>Chat</strong> hoặc gõ <code>cheat</code> để mở menu. Chế độ an toàn có Tốc độ game, Boss và Mini Boss. Gõ <button data-copy>xacnhancheat</button> để mở đầy đủ, rồi vào <strong>Admin → Lấy item</strong> hoặc dùng lệnh chat.</p>
+        <p>Để khóa lại, gặp NPC ở nhà và chọn <strong>Tắt cheat</strong>. Khi đó bạn không thể dịch chuyển thẳng đến boss.</p>
+        <h3>Lệnh dùng ngay</h3>
+        <dl>
+          <dt><button data-copy>lenh</button> <button data-copy>helpcheat</button></dt><dd>Xem cú pháp các lệnh nhanh.</dd>
+          <dt><button data-copy>cheat</button> · <button data-copy>cheat2</button> … <button data-copy>cheat10</button></dt><dd>Mở menu hoặc thêm số từ 2 đến 10 để tăng tốc game. Vào Tốc độ game để về 1×.</dd>
+          <dt><code>m&lt;map&gt;</code></dt><dd>Viết liền chữ m và ID. Dùng <button data-copy>m5</button> đến Đảo Kamê hoặc tra <a href="#ban-do">bản đồ</a>.</dd>
+          <dt><code>autodau [on|off|1-99]</code></dt><dd>Gõ <button data-copy>autodau</button> để bật/tắt tự dùng đậu. Ngưỡng mặc định là 30%. Gõ <button data-copy>autodau 40</button> để tự dùng khi HP hoặc KI dưới 40%.</dd>
+          <dt><button data-copy>pk</button> <button data-copy>pk ko</button> <button data-copy>solo</button></dt><dd>Mời bot đấu PK.</dd>
+          <dt><button data-copy>bien hinh</button></dt><dd>Đổi ngoại hình đệ tử Mabư.</dd>
+          <dt><code>ten con la &lt;ten&gt;</code></dt><dd>Đặt tên đệ tử, tối đa 10 ký tự. Cần thẻ đặt tên ID 400, mua tại Santa.</dd>
+        </dl>
+        <h3>Sau khi mở khóa</h3>
+        <dl>
+          <dt><code>doihe &lt;0|1|2|td|nm|xd&gt;</code></dt><dd>Tách hợp thể để đổi hệ đệ tử thường hoặc Mabư và giữ chỉ số. Chọn 0 hoặc td cho Trái Đất, 1 hoặc nm cho Namếc, 2 hoặc xd cho Xayda. Ví dụ <button data-copy>doihe nm</button>.</dd>
+          <dt><code>it &lt;id&gt; [op1,op2] [p1,p2] [sl]</code></dt><dd>Lấy vật phẩm. Mỗi ID option đi cùng một tham số theo đúng thứ tự. Ví dụ <button data-copy>it 2 101,95 100,15 1</button> thêm 100% TNSM và 15% hút máu vào áo vải thô. Dùng <button data-copy>it 448</button> để lấy một món với option shop nếu có. Khi lấy nhiều món mà không thêm option, trình tạo lệnh chèn <code>-1 0</code> để game bỏ qua option và đọc đúng số lượng.</dd>
+          <dt><code>set7s [%]</code></dt><dd>Nhận 5 món có 7 lỗ trống với <button data-copy>set7s</button> hoặc 7 sao kèm 100% TNSM với <button data-copy>set7s 100</button>. Nhập số, bỏ dấu %.</dd>
+          <dt><code>spl [1|2|3] [sl]</code></dt><dd>Nhận sao pha lê tím. Mặc định <button data-copy>spl</button> cho 35 viên cấp 1. Dùng <button data-copy>spl 3 7</button> để lấy 7 viên lấp lánh.</dd>
+        </dl>
+      </section>
+
+      <section class="panel article" id="guides" hidden>
+        <h2>Hướng dẫn trong game</h2>
+        <details open>
+          <summary>Đệ tử và tuyệt kỹ</summary>
+          <p>Vào <strong>Admin → Đệ tử</strong> sau khi mở khóa. <strong>Tách hợp thể và tháo hết đồ đệ tử trước khi đổi.</strong> Chỉ số dưới đây tính lúc mới nhận, chưa cộng đồ.</p>
+          <table>
+            <thead><tr><th>Đệ tử</th><th>Hệ khi tạo</th><th>SM</th><th>HP và KI</th><th>Đánh</th></tr></thead>
+            <tbody>
+              <tr><td>Thường</td><td>Theo chủ</td><td>2.000</td><td>800–2.100</td><td>20–45</td></tr>
+              <tr><td>Mabư</td><td>Theo chủ</td><td>1,5 triệu</td><td>800–2.300</td><td>70–140</td></tr>
+              <tr><td>Uub</td><td>Trái Đất</td><td>40 tỷ</td><td>400.000</td><td>20.000</td></tr>
+              <tr><td>Kid Beer</td><td>Xayda</td><td>40 tỷ</td><td>400.000</td><td>20.000</td></tr>
+              <tr><td>Kid Jiren</td><td>Namếc</td><td>40 tỷ</td><td>400.000</td><td>20.000</td></tr>
+            </tbody>
+          </table>
+          <p>Thường và Mabư bắt đầu với 1 chiêu. Thường có tối đa 4 chiêu. Mabư mở chiêu 5 khi đạt 40 tỷ sức mạnh (SM). Ba loại VIP có hệ cố định khi tạo, đủ 5 chiêu và thêm ô Sách tuyệt kỹ (slot 10) ngoài 7 ô trang bị cơ bản.</p>
+          <h3>Nâng Mabư lên VIP</h3>
+          <p>Khi Mabư đạt 40 tỷ SM, dùng Bình hút năng lượng ID 1795 có đủ 3.000 Kilis (option <code>250:3000</code>). Lệnh lấy bình là <button data-copy>it 1795 250 3000 1</button>. Xác nhận để nhận ngẫu nhiên Uub, Kid Beer hoặc Kid Jiren.</p>
+          <h3>Skill 5 theo hệ</h3>
+          <p>Mỗi dải ID ứng với cấp 1–7. Khi đổi hệ Mabư bằng <code>doihe</code>, chiêu 5 đã mở sẽ đổi theo và giữ nguyên cấp. Đệ VIP có hệ cố định và chỉ mang sách đúng hệ. Tìm mục Sách Tuyệt Kỹ ở Bà Hạt Mít ngoài Đảo Kamê.</p>
+          <table>
+            <thead><tr><th>Hệ</th><th>Chiêu 5</th><th>ID</th><th>Sách 1 / 2</th></tr></thead>
+            <tbody>
+              <tr><td>Trái Đất</td><td>Super Kamejoko</td><td>156–162</td><td>1044 / 1278</td></tr>
+              <tr><td>Namếc</td><td>Ma phong ba</td><td>166–172</td><td>1211 / 1279</td></tr>
+              <tr><td>Xayda</td><td>Cađíc liên hoàn chưởng</td><td>176–182</td><td>1212 / 1280</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <details>
+          <summary>Set TNSM 7 sao</summary>
+          <p>Chừa 5 ô hành trang. Dùng <button data-copy>set7s</button> để nhận đồ thô sơ cấp 1 theo hệ nhân vật với 7 lỗ trống mỗi món (107:7). Ép sao thủ công hoặc dùng luôn <button data-copy>set7s 100</button> để nhận 7 sao và +100% tiềm năng, sức mạnh (102:7, 107:7, 101:100).</p>
+          <table>
+            <thead><tr><th>Hệ</th><th>Áo</th><th>Quần</th><th>Găng</th><th>Giày</th><th>Rada</th></tr></thead>
+            <tbody>
+              <tr><td>Trái Đất</td><td>0</td><td>6</td><td>21</td><td>27</td><td>12</td></tr>
+              <tr><td>Namếc</td><td>1</td><td>7</td><td>22</td><td>28</td><td>12</td></tr>
+              <tr><td>Xayda</td><td>2</td><td>8</td><td>23</td><td>29</td><td>12</td></tr>
+            </tbody>
+          </table>
+          <p>Chọn 35 viên sao pha lê tím đủ cho 5 món. Cấp 1 (444) dùng <button data-copy>spl 1 35</button>, cấp 2 (1419) dùng <button data-copy>spl 2 35</button>, lấp lánh (1429) dùng <button data-copy>spl 3 35</button>.</p>
+        </details>
+        <details>
+          <summary>Nhiệm vụ 18 · Đại Hội Võ Thuật</summary>
+          <ol>
+            <li>Đạt 5.000.000 SM, đến đúng võ đài ở bản đồ <button data-copy>m52</button>.</li>
+            <li>Đăng ký Giải Ngoại hạng mở 24/7 với phí 50 ngọc. Có mặt sau 30 giây để tránh bị loại.</li>
+            <li>Thắng vòng 2 rồi về báo cáo. Mỗi lần tham gia cần nghỉ 1 giờ trước khi đăng ký lại.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Boss, Mini-Boss và bản đồ nhanh</summary>
+          <p>Mở <button data-copy>cheat</button> rồi chọn Boss hoặc Mini Boss để xem danh sách. Mở khóa để dịch chuyển thẳng tới boss. Boss thường xuất hiện sau 1–5 phút và hồi sinh sau 10 phút.</p>
+          <ul>
+            <li><strong>Baby</strong> có 3 dạng ở Phòng thí nghiệm Myuu <button data-copy>m179</button>. Cũng có thể gặp Dr. Myuu ở Vách núi đen <button data-copy>m20</button>.</li>
+            <li><strong>Cumber</strong> ở Hành tinh ngục tù <button data-copy>m155</button>. <strong>Chilled</strong> có 2 dạng ở Làng Plant nguyên thủy <button data-copy>m163</button>.</li>
+            <li><strong>Mini-Boss</strong> gồm Kuku, Mập đầu đinh, Rambo, Ở Dơ, Ăn Trộm, Sói Héc Quyn, Broly, Virut, Raiti và đội Pilaf (Pi láp, Mai, Su). Hạ Ăn Trộm để nhận ngọc xanh.</li>
+          </ul>
+          <p>Về Nhà Gôhan <button data-copy>m21</button>, Nhà Moori <button data-copy>m22</button>, Nhà Broly <button data-copy>m23</button> hoặc Đảo Kamê <button data-copy>m5</button>. Xem <a href="#ban-do">tất cả bản đồ</a>.</p>
+        </details>
+      </section>
+
+      <aside>
+        <form class="panel" id="builder" autocomplete="off">
+          <div class="builder-title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#terminal"/></svg><h2>Tạo lệnh nhanh</h2>
+            <button type="button" id="resetForm" title="Đặt lại" aria-label="Đặt lại"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#reset"/></svg></button>
+            <button type="button" id="dismiss" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#close"/></svg></button>
+          </div>
+          <div class="fields">
+            <div class="pair">
+              <label>ID vật phẩm<input id="itemId" inputmode="numeric" maxlength="6" value="2"></label>
+              <label>Số lượng<input id="qty" inputmode="numeric" maxlength="9" value="1"></label>
+            </div>
+            <label>ID option <small>(tùy chọn)</small><input id="ops" maxlength="64" placeholder="Ví dụ: 101,95" spellcheck="false"></label>
+            <label>Tham số <small>(param)</small><input id="params" maxlength="64" placeholder="Ví dụ: 100,15" spellcheck="false"></label>
+            <div class="result">
+              <span>Lệnh chat</span>
+              <output id="preview" for="itemId qty ops params"></output>
+              <button id="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#copy"/></svg>Sao chép lệnh</button>
+            </div>
+            <div class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#unlock"/></svg><span>Chat <button type="button" data-copy>xacnhancheat</button> để mở khóa</span></div>
+          </div>
+        </form>
+      </aside>
+    </div>
+    <footer>Ngọc Rồng Offline · DragonBallOffline <a href="https://github.com/phanhuynh2606/NgocRongOffline">Mã nguồn trên GitHub</a></footer>
+  </main>
+  <button id="openBuilder"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#terminal"/></svg>Tạo lệnh nhanh <code id="short"></code></button>
+  <dialog aria-label="Tạo lệnh nhanh"></dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>
