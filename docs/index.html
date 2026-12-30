@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tra cứu vật phẩm, option và lệnh chat · Ngọc Rồng Offline</title>
+  <title>Ngọc Rồng Offline v1.0.41 · Tra cứu vật phẩm, option và lệnh chat</title>
   <meta name="description" content="Cẩm nang Ngọc Rồng Offline (DragonBallOffline). Tìm ID vật phẩm, option, cải trang và bản đồ. Tạo lệnh lấy item và xem hướng dẫn chơi.">
   <link rel="icon" href="assets/orb.png">
   <link rel="stylesheet" href="style.css">
@@ -58,6 +58,13 @@
         <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#map"/></svg><b id="nMaps"></b> bản đồ</span>
       </div>
     </div>
+    <details class="downloads">
+      <summary>Ngọc Rồng Offline v1.0.41 · Tải game và xem cập nhật</summary>
+      <p>Đăng nhập GitHub, mở bản build rồi tải file ZIP trong mục <strong>Artifacts</strong> và giải nén.</p>
+      <p><a href="https://github.com/phanhuynh2606/NgocRongOffline/actions/runs/52766906091">Android · APK</a> · <a href="https://github.com/phanhuynh2606/NgocRongOffline/actions/runs/52767498680">J2ME · JAR và JAD / iOS · IPA</a></p>
+      <p>APK dùng khóa thử nghiệm mới mỗi lần build. Hãy sao lưu nhân vật trước khi đổi bản. Android có nút <strong>Copy mã</strong> và <strong>Dán mã</strong> trong bảng Mã Save Offline. IPA chưa ký, cần ký trước khi cài.</p>
+      <p>Nhấn <kbd>M</kbd> hoặc chạm nút Menu Mod bên phải để tự đánh, nhặt đồ và chọn skill. Dùng <kbd>J</kbd>, <kbd>K</kbd>, <kbd>L</kbd> để qua map trái, giữa, phải. Xem <a href="#lenh-chat">lệnh chat và cách mở Menu nhanh</a>.</p>
+    </details>
     <noscript>Hãy bật JavaScript để tra cứu dữ liệu và tạo lệnh.</noscript>
     <div class="layout">
       <section class="panel" id="catalog" aria-label="Tra cứu dữ liệu">
@@ -90,12 +97,12 @@
 
       <section class="panel article" id="commands" hidden>
         <h2>Lệnh chat &amp; Menu Cheat</h2>
-        <p>Bấm <strong>Chat</strong> hoặc gõ <code>cheat</code> để mở menu. Chế độ an toàn có Tốc độ game, Boss và Mini Boss. Gõ <button data-copy>xacnhancheat</button> để mở đầy đủ, rồi vào <strong>Admin → Lấy item</strong> hoặc dùng lệnh chat.</p>
+        <p>Gõ <button data-copy>xacnhancheat</button> để mở khóa. Lần sau vào <strong>Chức năng → Menu cheat</strong>. Trong tab <strong>Tiện ích → Menu nhanh</strong>, chọn <strong>Lấy item</strong> để nhập nhiều option, <strong>Đệ tử</strong> để đổi hệ hoặc <strong>Auto đậu</strong> để bật/tắt tự dùng đậu.</p>
         <p>Để khóa lại, gặp NPC ở nhà và chọn <strong>Tắt cheat</strong>. Khi đó bạn không thể dịch chuyển thẳng đến boss.</p>
         <h3>Lệnh dùng ngay</h3>
         <dl>
           <dt><button data-copy>lenh</button> <button data-copy>helpcheat</button></dt><dd>Xem cú pháp các lệnh nhanh.</dd>
-          <dt><button data-copy>cheat</button> · <button data-copy>cheat2</button> … <button data-copy>cheat10</button></dt><dd>Mở menu hoặc thêm số từ 2 đến 10 để tăng tốc game. Vào Tốc độ game để về 1×.</dd>
+          <dt><button data-copy>ak</button> <button data-copy>ats</button> <button data-copy>anhat</button> <button data-copy>ahs</button></dt><dd>Lần lượt bật/tắt tự đánh, tự dùng skill, tự nhặt đồ và tự hồi sinh.</dd>
           <dt><code>m&lt;map&gt;</code></dt><dd>Viết liền chữ m và ID. Dùng <button data-copy>m5</button> đến Đảo Kamê hoặc tra <a href="#ban-do">bản đồ</a>.</dd>
           <dt><code>autodau [on|off|1-99]</code></dt><dd>Gõ <button data-copy>autodau</button> để bật/tắt tự dùng đậu. Ngưỡng mặc định là 30%. Gõ <button data-copy>autodau 40</button> để tự dùng khi HP hoặc KI dưới 40%.</dd>
           <dt><button data-copy>pk</button> <button data-copy>pk ko</button> <button data-copy>solo</button></dt><dd>Mời bot đấu PK.</dd>
@@ -104,6 +111,7 @@
         </dl>
         <h3>Sau khi mở khóa</h3>
         <dl>
+          <dt><button data-copy>cheat</button> · <button data-copy>cheat2</button> … <button data-copy>cheat10</button></dt><dd>Mở menu hoặc thêm số từ 2 đến 10 để tăng tốc game. Vào Tiện ích → Hệ số, tốc độ game để về 1×.</dd>
           <dt><code>doihe &lt;0|1|2|td|nm|xd&gt;</code></dt><dd>Tách hợp thể để đổi hệ đệ tử thường hoặc Mabư và giữ chỉ số. Chọn 0 hoặc td cho Trái Đất, 1 hoặc nm cho Namếc, 2 hoặc xd cho Xayda. Ví dụ <button data-copy>doihe nm</button>.</dd>
           <dt><code>it &lt;id&gt; [op1,op2] [p1,p2] [sl]</code></dt><dd>Lấy vật phẩm. Mỗi ID option đi cùng một tham số theo đúng thứ tự. Ví dụ <button data-copy>it 2 101,95 100,15 1</button> thêm 100% TNSM và 15% hút máu vào áo vải thô. Dùng <button data-copy>it 448</button> để lấy một món với option shop nếu có. Khi lấy nhiều món mà không thêm option, trình tạo lệnh chèn <code>-1 0</code> để game bỏ qua option và đọc đúng số lượng.</dd>
           <dt><code>set7s [%]</code></dt><dd>Nhận 5 món có 7 lỗ trống với <button data-copy>set7s</button> hoặc 7 sao kèm 100% TNSM với <button data-copy>set7s 100</button>. Nhập số, bỏ dấu %.</dd>
@@ -115,7 +123,7 @@
         <h2>Hướng dẫn trong game</h2>
         <details open>
           <summary>Đệ tử và tuyệt kỹ</summary>
-          <p>Vào <strong>Admin → Đệ tử</strong> sau khi mở khóa. <strong>Tách hợp thể và tháo hết đồ đệ tử trước khi đổi.</strong> Chỉ số dưới đây tính lúc mới nhận, chưa cộng đồ.</p>
+          <p>Vào <strong>Tiện ích → Menu nhanh → Đệ tử</strong> sau khi mở khóa. <strong>Tách hợp thể và tháo hết đồ đệ tử trước khi đổi.</strong> Chỉ số dưới đây tính lúc mới nhận, chưa cộng đồ.</p>
           <table>
             <thead><tr><th>Đệ tử</th><th>Hệ khi tạo</th><th>SM</th><th>HP và KI</th><th>Đánh</th></tr></thead>
             <tbody>
@@ -163,7 +171,7 @@
         </details>
         <details>
           <summary>Boss, Mini-Boss và bản đồ nhanh</summary>
-          <p>Mở <button data-copy>cheat</button> rồi chọn Boss hoặc Mini Boss để xem danh sách. Mở khóa để dịch chuyển thẳng tới boss. Boss thường xuất hiện sau 1–5 phút và hồi sinh sau 10 phút.</p>
+          <p>Sau khi mở khóa, vào <strong>Tiện ích → Boss</strong> rồi chọn Boss thế giới hoặc Mini boss để xem danh sách và dịch chuyển. Boss thường xuất hiện sau 1–5 phút và hồi sinh sau 10 phút.</p>
           <ul>
             <li><strong>Baby</strong> có 3 dạng ở Phòng thí nghiệm Myuu <button data-copy>m179</button>. Cũng có thể gặp Dr. Myuu ở Vách núi đen <button data-copy>m20</button>.</li>
             <li><strong>Cumber</strong> ở Hành tinh ngục tù <button data-copy>m155</button>. <strong>Chilled</strong> có 2 dạng ở Làng Plant nguyên thủy <button data-copy>m163</button>.</li>
