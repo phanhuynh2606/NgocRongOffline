@@ -78,7 +78,9 @@ final class PanelShift {
          count++;
       } else if (number(i) == 50 && a != null && a.getOpcode() == Opcodes.IADD && number(b) == 20) {
          shift(code, a, Opcodes.IADD);   // chữ "chưa có bang"
-      } else if (m.name.equals("x9io") && number(i) == 5 && load(a, 5)) {
+      } else if (m.name.equals("x9io") && number(i) == 5 && a != null && a.getOpcode() == Opcodes.ILOAD
+            && (number(b) == 1 || number(b) == 11) && c.getOpcode() == Opcodes.IADD && number(d) == 0
+            && call(next(d), "x3u4", "(Lx/xrin;Ljava/lang/String;III)V")) {
          shift(code, i, Opcodes.IADD);   // danh sách chữ hai dòng
       }
    }
