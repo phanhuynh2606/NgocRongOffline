@@ -134,6 +134,11 @@ public final class AdminMenu {
 
     // Chat quick-teleport m<mapId> (e.g. m5 -> Đảo Kamê, m10 -> Map 10, all maps)       // Lx/x36u;.x3u4:()Lx/x36u;       // Lx/x36u;.x3u4:Z
     private static volatile int pendingTpMapId = -1;
+    private static boolean autoPeaEnabled = false;
+    private static int autoPeaThresholdPct = 30;
+    private static long autoPeaLastMs = 0L;
+    private static int osinPendingBuyIdx = -1;
+    private static final String[] GENDER_NAMES = {"Trái Đất", "Namếc", "Xayda"};
 
     // Native Focus Boss button directly below Pea (Đậu Thần) button      // Lx/x1at;.x43l:I             // Lx/x1at;.x4j7:I             // Lx/x1at;.x5x9:I     // Lx/x1at;.x43l:Ljavax/microedition/lcdui/Image;      // Lx/x1at;.xhyo:Ljavax/microedition/lcdui/Image;            // Lx/xjcx;.x652:I            // Lx/xjcx;.xaqf:I               // Lx/xjcx;.xvkd:I               // Lx/xjcx;.xyhq:I       // Lx/xjcx;.x652:Z         // Lx/xjcx;.xv4z:Z          // Lx/xjcx;.xmrf:Z        // Lx/xrin;.x3u4:I        // Lx/xyhq;.x3u4:Lx/xyhq;         // Lx/xyhq;.x3u4:Lx/x9io;         // Lx/xyhq;.x3u4:Lx/xkb0;  // Lx/xyhq;.x4j7:Z (static) // Lx/xyhq;.xira:J (instance) // Lx/xyhq;.x3u4:(Ljava/lang/Object;)V         // Lx/xi3g;.x3u4:()J     // Lx/x1at;.x3u4:(IIII)Z     // Lx/xrin;.x3u4:(Ljavax/microedition/lcdui/Image;III)V  // Ljavax/microedition/lcdui/Image;.createRGBImage:([IIIZ)Ljavax/microedition/lcdui/Image;
     private static boolean focusBossPressed = false;
@@ -357,6 +362,8 @@ public final class AdminMenu {
                     openMiscCheatMenu();
                 } else if (id == 11) {
                     openGameSpeedForm();
+                } else if (id == 12) {
+                    toggleAutoPea();
                 } else if (id == 99) {
                     clearPanelPopup();
                 } else if (id >= 100 && id < 100 + MINI_BOSS_NAMES.length) {
@@ -364,10 +371,12 @@ public final class AdminMenu {
                     openBossListPanel(MINI_BOSS_TITLE_PREFIX + ": " + MINI_BOSS_NAMES[idx], idx);
                 } else if (id >= 200 && id < 200 + PET_TYPE_NAMES.length) {
                     givePetByType(id - 200);
+                } else if (id >= 210 && id <= 212) {
+                    changePetGender(id - 210);
                 } else if (id == 300) {
                     openOsinNativeShop();
                 } else if (id >= 301 && id < 301 + OSIN_ITEM_IDS.length) {
-                    buyOsinItem(id - 301);
+                    openOsinQtyForm(id - 301);
                 } else if (id == 400) {
                     openLyTieuNuongMenu();
                 } else if (id == 401) {
@@ -412,10 +421,26 @@ public final class AdminMenu {
     private static final x5j3 OSIN_BUY_LISTENER = new x5j3() {
                 public void x3u4(int id, Object p) {
             try {
-                buyOsinItem(id - 1);
+                openOsinQtyForm(id - 1);
             } catch (Throwable t) {
                 ModLog.logError("AdminMenu.osinBuy(" + id + ")", t);
                 xab6.x3u4("Lỗi mua hàng: " + t.getMessage());
+            }
+        }
+    };
+
+    private static final x5j3 OSIN_QTY_LISTENER = new x5j3() {
+        public void x3u4(int id, Object p) {
+            try {
+                if (id == 1) {
+                    returnToGameScr();
+                } else if (id == 2) {
+                    handleOsinQtySubmit();
+                }
+            } catch (Throwable t) {
+                ModLog.logError("AdminMenu.osinQty(" + id + ")", t);
+                xab6.x3u4("Lỗi mua hàng: " + t.getMessage());
+                returnToGameScr();
             }
         }
     };
@@ -577,6 +602,7 @@ public final class AdminMenu {
             syncBabyBoss();
             syncChilledBoss();
             processPendingMapTeleport();
+            tickAutoPea();
             xvdb menu = XAccess.getMenu();
             if (menu == null) return;
 
@@ -1404,16 +1430,16 @@ public final class AdminMenu {
         ModLog.log("Used OSIN meal id=" + itemId + " (" + OSIN_ITEM_NAMES[idx] + ") 600s icon=" + OSIN_ICON_IDS[idx]);
     }
 
-    private static void buyOsinItem(int idx) throws Exception {
-        if (idx < 0 || idx >= OSIN_ITEM_IDS.length) return;
+    private static boolean buyOsinItem(int idx) throws Exception {
+        if (idx < 0 || idx >= OSIN_ITEM_IDS.length) return false;
         Object save = true ? XAccess.callGetSave() : null;
         Object player = (save != null) ? XAccess.getSavePlayer(save) : null;
         if (player == null) {
             xab6.x3u4("Chưa tải dữ liệu nhân vật");
-            return;
+            return false;
         }
         Object[] bag = true ? (Object[]) XAccess.getPlayerBag(player) : null;
-        if (bag == null || false || false) return;
+        if (bag == null) return false;
 
         int itemId = OSIN_ITEM_IDS[idx];
         String name = OSIN_ITEM_NAMES[idx];
@@ -1421,47 +1447,44 @@ public final class AdminMenu {
         long cost = OSIN_COSTS[idx];
 
         if (isGem) {
-            int curGem = true ? XAccess.getPlayerGem(player) : 0;
+            int curGem = XAccess.getPlayerGem(player);
             if (curGem < cost) {
                 xab6.x3u4("Không đủ ngọc! Cần " + cost + " ngọc.");
-                return;
+                return false;
             }
         } else {
-            long curGold = true ? XAccess.getPlayerGold(player) : 0L;
+            long curGold = XAccess.getPlayerGold(player);
             if (curGold < cost) {
                 xab6.x3u4("Không đủ vàng! Cần " + cost + " vàng.");
-                return;
+                return false;
             }
         }
 
         Object item = XAccess.callCreateItem(itemId, 1, -1, 0);
         if (item == null) {
             xab6.x3u4("Không tạo được " + name);
-            return;
+            return false;
         }
         int slot = XAccess.callFindSlot(bag, item);
         if (slot < 0 || slot >= bag.length) {
             xab6.x3u4("Hành trang đã đầy!");
-            return;
+            return false;
         }
 
         // Deduct currency and sync HUD
-        Object myChar = true ? XAccess.callGetMyChar() : null;
+        Object myChar = XAccess.callGetMyChar();
         if (isGem) {
             int nextGem = XAccess.getPlayerGem(player) - (int) cost;
             XAccess.setPlayerGem(player, nextGem);
             if (myChar != null) {
                 XAccess.setMyCharGem(myChar, nextGem);
-                
             }
-        } else if (!isGem) {
+        } else {
             long nextGold = XAccess.getPlayerGold(player) - cost;
             XAccess.setPlayerGold(player, nextGold);
             if (myChar != null) {
                 XAccess.setMyCharGold(myChar, nextGold);
-                if (true) {
-                    XAccess.setMyCharGoldStr(myChar, String.valueOf(nextGold));
-                }
+                XAccess.setMyCharGoldStr(myChar, String.valueOf(nextGold));
             }
         }
 
@@ -1469,14 +1492,16 @@ public final class AdminMenu {
         boolean isEmpty = (existing == null) || XAccess.callItemIsNull(existing);
         if (isEmpty) {
             bag[slot] = item;
-        } else if (true) {
-            XAccess.setItemQty(existing, XAccess.getItemQty(existing) + 1);
+        } else {
+            long nextQty = ((long) XAccess.getItemQty(existing)) + 1L;
+            XAccess.setItemQty(existing, nextQty > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) nextQty);
         }
 
-        if (true) XAccess.callSyncBag(player, true);
-        if (true) XAccess.callSaveNow(save);
+        XAccess.callSyncBag(player, true);
+        XAccess.callSaveNow(save);
         ModLog.log("OsinShop bought id=" + itemId + " (" + name + ") cost=" + cost + (isGem ? " gem" : " gold") + " slot=" + slot);
         xab6.x3u4("Đã mua 1 " + name + "!");
+        return true;
     }
 
     private static void openMiscCheatMenu() throws Exception {
@@ -1752,6 +1777,8 @@ public final class AdminMenu {
         items.addElement(new xav5("Lấy item", ADMIN_LISTENER, 6, null));
         items.addElement(new xav5("Boss", ADMIN_LISTENER, 3, null));
         items.addElement(new xav5("Mini-Boss", ADMIN_LISTENER, 4, null));
+        String peaCap = autoPeaEnabled ? ("Auto đậu: BẬT (" + autoPeaThresholdPct + "%)") : "Auto đậu: TẮT";
+        items.addElement(new xav5(peaCap, ADMIN_LISTENER, 12, null));
         items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
         XAccess.setMenuShow(menu, false);
         menu.x3u4(items);
@@ -1894,9 +1921,9 @@ public final class AdminMenu {
         Object[] fields = (Object[]) XAccess.getInputFields(ci);
         if (fields == null || fields.length < 4) return;
 
-        String[] labels = {"Id Item", "ID OPTION", "PARAM", "Số lượng"};
+        String[] labels = {"Id Item", "ID OPTION (101,95)", "PARAM (100,15)", "Số lượng"};
         String[] defaults = {"", "", "", ""};
-        int[] maxLens = {6, 6, 10, 9};
+        int[] maxLens = {6, 64, 64, 9};
         for (int i = 0; i < 4; i++) {
             Object tf = fields[i];
             if (tf == null) continue;
@@ -1941,8 +1968,6 @@ public final class AdminMenu {
         }
 
         int itemId;
-        int optId = -1;
-        int param = 0;
         int qty = 1;
         try {
             itemId = Integer.parseInt(sId);
@@ -1950,21 +1975,19 @@ public final class AdminMenu {
             xab6.x3u4("Id Item không hợp lệ!");
             return;
         }
-        if (sOp.length() > 0) {
-            try {
-                optId = Integer.parseInt(sOp);
-            } catch (NumberFormatException e) {
-                xab6.x3u4("ID OPTION không hợp lệ!");
-                return;
-            }
+        int[] optIds = parseIntList(sOp);
+        if (sOp.length() > 0 && optIds == null) {
+            xab6.x3u4("ID OPTION không hợp lệ! (vd: 101 hoặc 101,95)");
+            return;
         }
-        if (sPr.length() > 0) {
-            try {
-                param = Integer.parseInt(sPr);
-            } catch (NumberFormatException e) {
-                xab6.x3u4("PARAM không hợp lệ!");
-                return;
-            }
+        int[] params = parseIntList(sPr);
+        if (sPr.length() > 0 && params == null) {
+            xab6.x3u4("PARAM không hợp lệ! (vd: 100 hoặc 100,15)");
+            return;
+        }
+        if (optIds != null && params != null && optIds.length != params.length) {
+            xab6.x3u4("Số lượng PARAM phải khớp số ID OPTION!");
+            return;
         }
         if (sQty.length() > 0) {
             try {
@@ -1978,78 +2001,121 @@ public final class AdminMenu {
             xab6.x3u4("Số lượng phải lớn hơn 0!");
             return;
         }
+        if (giveItemWithOptions(itemId, optIds, params, qty, true)) {
+            returnToGameScr();
+        }
+    }
 
-        String itemName = "Item #" + itemId;
-        if (true) {
-            if (itemId < 0 || itemId > Short.MAX_VALUE) {
-                xab6.x3u4("Id Item không hợp lệ: " + itemId);
-                return;
-            }
-            Object tpl = XAccess.callItemTemplate((short) itemId);
-            if (tpl == null) {
-                xab6.x3u4("Không tìm thấy item ID: " + itemId);
-                return;
-            }
-            if (true) {
-                String n = (String) XAccess.getItemTplName(tpl);
-                if (n != null && n.length() > 0) itemName = n;
+    private static String[] splitByChar(String s, char sep) {
+        Vector parts = new Vector();
+        int n = s.length();
+        int i = 0;
+        while (i < n) {
+            while (i < n && ((sep == ' ') ? (s.charAt(i) <= ' ') : (s.charAt(i) == sep))) i++;
+            if (i >= n) break;
+            int start = i;
+            while (i < n && ((sep == ' ') ? (s.charAt(i) > ' ') : (s.charAt(i) != sep))) i++;
+            parts.addElement(s.substring(start, i));
+        }
+        String[] out = new String[parts.size()];
+        for (int k = 0; k < out.length; k++) out[k] = (String) parts.elementAt(k);
+        return out;
+    }
+
+    private static int[] parseIntList(String s) {
+        if (s == null) return null;
+        String trimmed = s.trim();
+        if (trimmed.length() == 0) return new int[0];
+        String[] parts = splitByChar(trimmed, ',');
+        if (parts.length == 0) return null;
+        int[] out = new int[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            String p = parts[i].trim();
+            if (p.length() == 0) return null;
+            try {
+                out[i] = Integer.parseInt(p);
+            } catch (NumberFormatException e) {
+                return null;
             }
         }
+        return out;
+    }
+
+    private static boolean giveItemWithOptions(int itemId, int[] optIds, int[] params, int qty, boolean showToast) throws Exception {
+        // Reject raw shop bundles that fail save reload validation (xmf7/xqs2)
+        if ((itemId >= 293 && itemId <= 299) || itemId == 596 || itemId == 597) {
+            xab6.x3u4("ID gói cửa hàng (" + itemId + ") không thể thêm trực tiếp vào hành trang!");
+            return false;
+        }
+        String itemName = "Item #" + itemId;
+        if (itemId < 0 || itemId > Short.MAX_VALUE) {
+            xab6.x3u4("Id Item không hợp lệ: " + itemId);
+            return false;
+        }
+        Object tpl = XAccess.callItemTemplate((short) itemId);
+        if (tpl == null) {
+            xab6.x3u4("Không tìm thấy item ID: " + itemId);
+            return false;
+        }
+        String n = (String) XAccess.getItemTplName(tpl);
+        if (n != null && n.length() > 0) itemName = n;
 
         Object save = XAccess.callGetSave();
-        if (save == null) return;
+        if (save == null) return false;
         Object player = XAccess.getSavePlayer(save);
         if (player == null) {
             xab6.x3u4("Chưa tải dữ liệu nhân vật");
-            return;
+            return false;
         }
         Object[] bag = (Object[]) XAccess.getPlayerBag(player);
-        if (bag == null) return;
+        if (bag == null) return false;
 
-        // Reuse shop default options when available (parity with Input.java GET_IT)
         Object item = null;
-        if (true) {
-            try {
-                item = XAccess.callShopItem(itemId);
-            } catch (Throwable ignored) {}
-        }
+        try {
+            item = XAccess.callShopItem(itemId);
+        } catch (Throwable ignored) {}
         if (item == null) {
             item = XAccess.callCreateItem(itemId, qty, -1, 0);
-        } else if (true) {
+        } else {
             XAccess.setItemQty(item, qty);
         }
         if (item == null) {
             xab6.x3u4("Không tạo được item ID: " + itemId);
-            return;
+            return false;
         }
-        if (optId >= 0) {
-            XAccess.callItemAddOpt(item, optId, param);
+        int added = 0;
+        if (optIds != null) {
+            for (int i = 0; i < optIds.length; i++) {
+                if (optIds[i] < 0) continue;
+                int pr = (params != null && i < params.length) ? params[i] : 0;
+                XAccess.callItemAddOpt(item, optIds[i], pr);
+                added++;
+            }
         }
 
         int slot = XAccess.callFindSlot(bag, item);
         if (slot < 0 || slot >= bag.length) {
             xab6.x3u4("Hành trang đã đầy!");
-            return;
+            return false;
         }
         Object existing = bag[slot];
         boolean isEmpty = (existing == null) || XAccess.callItemIsNull(existing);
         if (isEmpty) {
             bag[slot] = item;
-        } else if (true) {
+        } else {
             long total = ((long) XAccess.getItemQty(existing)) + ((long) qty);
             XAccess.setItemQty(existing, total > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) total);
         }
 
-        if (true) XAccess.callSyncBag(player, true);
-        if (true) XAccess.callSaveNow(save);
-        returnToGameScr();
-
-        String msg = "Đã nhận x" + qty + " " + itemName;
-        if (optId >= 0) {
-            msg += " (op " + optId + ": " + param + ")";
+        XAccess.callSyncBag(player, true);
+        XAccess.callSaveNow(save);
+        ModLog.log("GetItem OK id=" + itemId + " opts=" + added + " qty=" + qty + " slot=" + slot);
+        if (showToast) {
+            String msg = "Đã nhận x" + qty + " " + itemName;
+            if (added > 0) msg += " (+" + added + " option)";
+            xab6.x3u4(msg);
         }
-        ModLog.log("GetItem OK id=" + itemId + " op=" + optId + " pr=" + param + " qty=" + qty + " slot=" + slot);
-        xab6.x3u4(msg);
+        return true;
     }
 
     private static void showWarningPopup(String text) {
@@ -2073,6 +2139,9 @@ public final class AdminMenu {
         xfi1 items = new xfi1("admin_pet_select");
         for (int i = 0; i < PET_TYPE_NAMES.length; i++) {
             items.addElement(new xav5(PET_TYPE_NAMES[i], ADMIN_LISTENER, 200 + i, null));
+        }
+        for (int g = 0; g < GENDER_NAMES.length; g++) {
+            items.addElement(new xav5("Đổi hệ: " + GENDER_NAMES[g] + " (giữ chỉ số)", ADMIN_LISTENER, 210 + g, null));
         }
         items.addElement(new xav5("Đóng", ADMIN_LISTENER, 99, null));
         XAccess.setMenuShow(menu, false);
@@ -2137,6 +2206,126 @@ public final class AdminMenu {
         } else {
             xab6.x3u4("Không tìm thấy hàm tạo đệ tử");
         }
+    }
+
+    // Đổi hệ đệ tử giữ nguyên chỉ số/đồ và đồng bộ Skill 5 theo hành tinh mới để pass save validation
+    private static void changePetGender(int newGender) throws Exception {
+        if (newGender < 0 || newGender > 2) return;
+        Object save = XAccess.callGetSave();
+        Object player = (save != null) ? XAccess.getSavePlayer(save) : null;
+        if (player == null) {
+            xab6.x3u4("Chưa tải dữ liệu nhân vật");
+            return;
+        }
+        if (!XAccess.getPlayerHasPet(player)) {
+            xab6.x3u4("Bạn chưa có đệ tử!");
+            return;
+        }
+        if (XAccess.getPlayerFusion(player) != 0) {
+            xab6.x3u4("Vui lòng tách hợp thể trước khi đổi hệ đệ tử!");
+            return;
+        }
+        // Save reload (xpp4.smali) resets VIP pets 2/3/4 back to fixed planets 0/2/1
+        byte pType = XAccess.getPetType(player);
+        if (pType >= 2 && pType <= 4) {
+            xab6.x3u4("Uub/Kid Beer/Kid Jiren cố định hành tinh! Chỉ đổi hệ được cho đệ thường và Mabư.");
+            return;
+        }
+        XAccess.setPetGender(player, (byte) newGender);
+        if (pType != 0) {
+            int[] sIds = (int[]) XAccess.getPetSkillIds(player);
+            int[] sLvs = (int[]) XAccess.getPetSkillLvs(player);
+            if (sIds != null && sLvs != null && sIds.length > 4 && sLvs.length > 4) {
+                int lv5 = sLvs[4];
+                if (lv5 >= 1 && lv5 <= 7) {
+                    int base = (newGender == 0) ? 156 : (newGender == 1 ? 166 : 176);
+                    sIds[4] = base + lv5 - 1;
+                }
+            }
+        }
+        XAccess.callSaveNow(save);
+        xab6.x3u4("Đã đổi hệ đệ tử sang " + GENDER_NAMES[newGender] + " (giữ nguyên chỉ số)!");
+    }
+
+    private static void toggleAutoPea() {
+        autoPeaEnabled = !autoPeaEnabled;
+        xab6.x3u4(autoPeaEnabled
+                ? ("Auto bơm đậu: BẬT (dưới " + autoPeaThresholdPct + "% HP/KI)")
+                : "Auto bơm đậu: TẮT");
+    }
+
+    private static void tickAutoPea() {
+        if (!autoPeaEnabled) return;
+        long now = System.currentTimeMillis();
+        // Match native x1at.xhyo() 10s pea cooldown and dead/stun guards
+        if (now - autoPeaLastMs < 10000L) return;
+        try {
+            Object mc = XAccess.callGetMyChar();
+            if (mc == null) return;
+            if (XAccess.getCharDead(mc) || XAccess.getCharFlagFi1(mc) || XAccess.getCharStun(mc) > 0) return;
+            long hp = XAccess.getCharHp(mc);
+            long maxHp = XAccess.getCharMaxHp(mc);
+            if (hp <= 0L || maxHp <= 0L) return;
+            boolean need = (hp * 100L) < (maxHp * autoPeaThresholdPct);
+            long maxKi = XAccess.getCharMaxMp(mc);
+            if (!need && maxKi > 0L && (XAccess.getCharMp(mc) * 100L) < (maxKi * autoPeaThresholdPct)) {
+                need = true;
+            }
+            if (need) {
+                autoPeaLastMs = now;
+                XAccess.callCharUsePea(mc);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static void openOsinQtyForm(int idx) throws Exception {
+        if (idx < 0 || idx >= OSIN_ITEM_IDS.length) return;
+        osinPendingBuyIdx = idx;
+        Object ci = XAccess.callGetInput();
+        if (ci == null) return;
+        XAccess.callShowInput(ci, 1, "Mua " + OSIN_ITEM_NAMES[idx]);
+        Object[] fields = (Object[]) XAccess.getInputFields(ci);
+        if (fields == null || fields.length < 1 || fields[0] == null) return;
+        XAccess.setTfName(fields[0], "Số lượng");
+        XAccess.callTfSetType(fields[0], 1);
+        XAccess.callTfSetMax(fields[0], 4);
+        XAccess.callTfSetText(fields[0], "1");
+        Object okCmd = XAccess.getInputOk(ci);
+        if (okCmd != null) XAccess.setCmdListener(okCmd, OSIN_QTY_LISTENER);
+        Object cancelCmd = XAccess.getInputCancel(ci);
+        if (cancelCmd != null) XAccess.setCmdListener(cancelCmd, OSIN_QTY_LISTENER);
+    }
+
+    private static void handleOsinQtySubmit() throws Exception {
+        int idx = osinPendingBuyIdx;
+        if (idx < 0 || idx >= OSIN_ITEM_IDS.length) return;
+        Object ci = XAccess.callGetInput();
+        if (ci == null) return;
+        Object[] fields = (Object[]) XAccess.getInputFields(ci);
+        int qty = 1;
+        if (fields != null && fields.length > 0) {
+            String s = readFieldText(fields[0]);
+            if (s.length() > 0) {
+                try { qty = Integer.parseInt(s); } catch (NumberFormatException e) { qty = -1; }
+            }
+        }
+        if (qty <= 0 || qty > 999) {
+            xab6.x3u4("Số lượng không hợp lệ (1-999)!");
+            return;
+        }
+        osinPendingBuyIdx = -1;
+        int ok = 0;
+        for (int i = 0; i < qty; i++) {
+            try {
+                if (!buyOsinItem(idx)) break;
+                ok++;
+            } catch (Throwable t) {
+                ModLog.logError("AdminMenu.handleOsinQtySubmit", t);
+                break;
+            }
+        }
+        returnToGameScr();
+        if (ok > 0) xab6.x3u4("Đã mua x" + ok + " " + OSIN_ITEM_NAMES[idx]);
     }
 
     private static boolean matchesMiniBoss(String nameLower, int miniIdx) {
@@ -2907,6 +3096,9 @@ public final class AdminMenu {
                 xab6.x3u4("Đã mở khóa đầy đủ tính năng cheat!");
                 return true;
             }
+            if (handleQuickChatCommand(t)) {
+                return true;
+            }
             if (t.length() < 2 || t.length() > 5 || t.charAt(0) != 'm') return false;
             for (int i = 1; i < t.length(); i++) {
                 char c = t.charAt(i);
@@ -2919,6 +3111,119 @@ public final class AdminMenu {
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    private static boolean handleQuickChatCommand(String t) throws Exception {
+        if (t.equals("lenh") || t.equals("helpcheat")) {
+            xab6.x3u4("Lệnh: m<map> | autodau [on/off/%] | doihe <0/1/2> | it <id> [op1,op2] [p1,p2] [sl] | set7s [%] | spl [1/2/3] [sl]");
+            return true;
+        }
+        if (t.equals("autodau") || t.startsWith("autodau ")) {
+            String arg = t.length() > 7 ? t.substring(8).trim() : "";
+            if (arg.length() == 0) {
+                toggleAutoPea();
+            } else if ("on".equals(arg)) {
+                autoPeaEnabled = true;
+                xab6.x3u4("Auto bơm đậu: BẬT (" + autoPeaThresholdPct + "%)");
+            } else if ("off".equals(arg)) {
+                autoPeaEnabled = false;
+                xab6.x3u4("Auto bơm đậu: TẮT");
+            } else {
+                try {
+                    int pct = Integer.parseInt(arg);
+                    if (pct >= 1 && pct <= 99) {
+                        autoPeaThresholdPct = pct;
+                        autoPeaEnabled = true;
+                        xab6.x3u4("Auto bơm đậu: BẬT (dưới " + pct + "% HP/KI)");
+                    } else {
+                        xab6.x3u4("Ngưỡng % phải từ 1 đến 99!");
+                    }
+                } catch (NumberFormatException e) {
+                    xab6.x3u4("Dùng: autodau [on|off|1-99]");
+                }
+            }
+            return true;
+        }
+        if (t.startsWith("doihe ")) {
+            if (!isCheatUnlocked()) { xab6.x3u4("Chat xacnhancheat trước!"); return true; }
+            String arg = t.substring(6).trim();
+            int g = -1;
+            if ("0".equals(arg) || "td".equals(arg)) g = 0;
+            else if ("1".equals(arg) || "nm".equals(arg)) g = 1;
+            else if ("2".equals(arg) || "xd".equals(arg)) g = 2;
+            if (g < 0) xab6.x3u4("Dùng: doihe 0|1|2 (td/nm/xd)");
+            else changePetGender(g);
+            return true;
+        }
+        if (t.startsWith("it ")) {
+            if (!isCheatUnlocked()) { xab6.x3u4("Chat xacnhancheat trước!"); return true; }
+            String[] parts = splitByChar(t.substring(3).trim(), ' ');
+            if (parts.length < 1 || parts[0].length() == 0) {
+                xab6.x3u4("Dùng: it <id> [op1,op2] [p1,p2] [sl]");
+                return true;
+            }
+            try {
+                int itemId = Integer.parseInt(parts[0]);
+                int[] ops = parts.length >= 2 ? parseIntList(parts[1]) : new int[0];
+                int[] prs = parts.length >= 3 ? parseIntList(parts[2]) : new int[0];
+                int qty = parts.length >= 4 ? Integer.parseInt(parts[3]) : 1;
+                if (ops == null || prs == null || ops.length != prs.length || qty <= 0) {
+                    xab6.x3u4("Sai cú pháp! vd: it 2 101,95 100,15 1");
+                } else {
+                    giveItemWithOptions(itemId, ops, prs, qty, true);
+                }
+            } catch (NumberFormatException e) {
+                xab6.x3u4("Sai cú pháp! vd: it 2 101,95 100,15 1");
+            }
+            return true;
+        }
+        if (t.equals("set7s") || t.startsWith("set7s ")) {
+            if (!isCheatUnlocked()) { xab6.x3u4("Chat xacnhancheat trước!"); return true; }
+            int tnsmPct = -1;
+            if (t.length() > 5) {
+                try { tnsmPct = Integer.parseInt(t.substring(6).trim()); } catch (NumberFormatException e) { tnsmPct = -2; }
+                if (tnsmPct < 0) { xab6.x3u4("Dùng: set7s hoặc set7s <số%>"); return true; }
+            }
+            Object save = XAccess.callGetSave();
+            Object player = (save != null) ? XAccess.getSavePlayer(save) : null;
+            int g = (player != null) ? (XAccess.getPlayerGender(player) & 3) : 0;
+            if (g > 2) g = 0;
+            int[] ids = (g == 0) ? new int[]{0, 6, 21, 27, 12}
+                    : (g == 1 ? new int[]{1, 7, 22, 28, 12} : new int[]{2, 8, 23, 29, 12});
+            int[] ops = (tnsmPct >= 0) ? new int[]{102, 107, 101} : new int[]{107};
+            int[] prs = (tnsmPct >= 0) ? new int[]{7, 7, tnsmPct} : new int[]{7};
+            int ok = 0;
+            for (int i = 0; i < ids.length; i++) {
+                if (giveItemWithOptions(ids[i], ops, prs, 1, false)) ok++;
+            }
+            xab6.x3u4(tnsmPct >= 0
+                    ? ("Đã nhận " + ok + "/5 món 7 sao +" + tnsmPct + "% TNSM!")
+                    : ("Đã nhận " + ok + "/5 món 7 lỗ sao trống!"));
+            return true;
+        }
+        if (t.equals("spl") || t.startsWith("spl ")) {
+            if (!isCheatUnlocked()) { xab6.x3u4("Chat xacnhancheat trước!"); return true; }
+            int lv = 1;
+            int qty = 35;
+            if (t.length() > 3) {
+                String[] parts = splitByChar(t.substring(4).trim(), ' ');
+                try {
+                    if (parts.length >= 1 && parts[0].length() > 0) lv = Integer.parseInt(parts[0]);
+                    if (parts.length >= 2 && parts[1].length() > 0) qty = Integer.parseInt(parts[1]);
+                } catch (NumberFormatException e) {
+                    xab6.x3u4("Dùng: spl [1|2|3] [sl]");
+                    return true;
+                }
+            }
+            if (lv < 1 || lv > 3 || qty <= 0) {
+                xab6.x3u4("Dùng: spl [1|2|3] [sl]");
+                return true;
+            }
+            int itemId = (lv == 1) ? 444 : (lv == 2 ? 1419 : 1429);
+            giveItemWithOptions(itemId, new int[0], new int[0], qty, true);
+            return true;
+        }
+        return false;
     }
 
     private static void processPendingMapTeleport() {

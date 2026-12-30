@@ -229,6 +229,10 @@ public class J2meLowerAndBridge {
         f("CharFlag99k", "x/xyhq", "x99k", "Z", false, true, "Z");
         f("CharFlagVkd", "x/xyhq", "xvkd", "Z", false, false, "Z");
         f("CharBlinded", "x/xyhq", "x5p9", "Z", false, false, "Z");
+        f("CharDead", "x/xyhq", "xeul", "Z", false, false, "Z");
+        f("CharFlagFi1", "x/xyhq", "xfi1", "Z", false, false, "Z");
+        f("CharStun", "x/xyhq", "x1k0", "I", false, false, "I");
+        m("CharUsePea", "x/xyhq", "xv4z", "()Z", false, "(Ljava/lang/Object;)Z");
 
         // --- Mob (x.x9io) ---
         f("MobHp", "x/x9io", "xvkd", "J", false, true, "J");
@@ -265,6 +269,10 @@ public class J2meLowerAndBridge {
         // --- Pet (x.xg8h) ---
         m("CreatePet", "x/xg8h", "xvkd", "()V", true, "()V");
         m("CreatePetType", "x/xg8h", "x3u4", "(Lx/x7cd;BB)V", true, "(Ljava/lang/Object;BB)V");
+        f("PetGender", "x/x7cd", "xmrf", "B", false, true, "B");
+        f("PetType", "x/x7cd", "xjjj", "B", false, false, "B");
+        f("PetSkillIds", "x/x7cd", "xt2k", "[I", false, false, "[I");
+        f("PetSkillLvs", "x/x7cd", "x38g", "[I", false, false, "[I");
 
         // --- Boss / BossGroups / Drop (x.xm4j, x.xzs3, x.xv8p, x.x4jp) ---
         m("BossEnsureInit", "x/xm4j", "xt2k", "()V", true, "()V");
