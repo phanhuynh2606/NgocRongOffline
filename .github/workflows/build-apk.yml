@@ -1,0 +1,44 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare Android SDK and matching base APK
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          if ($LASTEXITCODE) { throw "Android SDK installation failed" }
+          New-Item -ItemType Directory -Force build | Out-Null
+          curl.exe -fsSL --retry 3 -o build/base.apk https://github.com/duykhang020806/DragonBallOffline/releases/download/v1.0.32/Ngoc.Rong.Offline_mod.apk
+          if ((Get-FileHash build/base.apk).Hash -ne 'e1885aa639c0b8f7da0081dce46881956ab7653268af9131b6bbe19381dd5be9') {
+            throw "Unexpected base APK checksum"
+          }
+
+      - name: Build and verify APK with a temporary debug key
+        run: |
+          keytool -genkeypair -keystore build/debug.jks -alias modkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=NgocRongOffline Debug"
+          if ($LASTEXITCODE) { throw "Debug key generation failed" }
+          ./scripts/build_apk.ps1 -BaseApk build/base.apk -Keystore build/debug.jks `
+            -AndroidJar "$env:ANDROID_HOME/platforms/android-35/android.jar" `
+            -BuildTools "$env:ANDROID_HOME/build-tools/35.0.0" `
+            -OutApk "$PWD/build/NgocRongOffline.apk"
+          python -c "import pathlib, zipfile; dex = zipfile.ZipFile('build/NgocRongOffline.apk').read('classes22.dex'); assert dex == pathlib.Path('build/dex22_out/classes.dex').read_bytes()"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NgocRongOffline-Android
+          path: build/NgocRongOffline.apk
+          if-no-files-found: error
+          compression-level: 0
